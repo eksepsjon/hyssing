@@ -513,8 +513,8 @@ label.file:focus-within .button {
 /* Pipeline tool */
 .pipeline {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 340px;
-  gap: 12px;
+  /* The 12px columns hold the resize handles (handlesWidth in PipelineTool). */
+  grid-template-columns: var(--palette-width, 200px) 12px minmax(0, 1fr) 12px var(--viewer-width, 340px);
   height: max(520px, calc(100vh - 210px));
 }
 
@@ -522,8 +522,39 @@ label.file:focus-within .button {
   .pipeline {
     grid-template-columns: 1fr;
     grid-template-rows: auto 65vh 320px;
+    gap: 12px;
     height: auto;
   }
+
+  .pipeline .resize-handle {
+    display: none;
+  }
+}
+
+.resize-handle {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* A thin line in the middle of the gap, shown while hovering, dragging or focused. */
+.resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 5px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.resize-handle:hover::after,
+.resize-handle:active::after,
+.resize-handle:focus-visible::after {
+  background: var(--accent);
+}
+
+.resize-handle:focus-visible {
+  outline: none;
 }
 
 .palette {

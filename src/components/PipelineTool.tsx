@@ -15,17 +15,71 @@ import {
   type XYPosition,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { emptyRuntime, evaluateGraph, wouldCreateCycle, type GraphEdge, type NodeResult } from '../pipeline/evaluate'
 import { defaultParams, nodeTypeMap, searchNodeTypes, type ParamValue } from '../pipeline/nodeTypes'
 import { decodePipeline, encodePipeline, type SharedPipeline } from '../pipeline/share'
 import CopyButton from './CopyButton'
 import { PipelineContext, type PipelineFlowNode } from '../pipeline/context'
 import PipelineNode from './PipelineNode'
+import ResizeHandle from './ResizeHandle'
 
 const flowNodeTypes = { pipeline: PipelineNode }
 const storageKey = 'hyssing.pipeline'
 const columnWidth = 280
+const layoutKey = 'hyssing.pipeline.layout'
+const defaultPaletteWidth = 200
+const defaultViewerWidth = 340
+const minPaletteWidth = 150
+const minViewerWidth = 200
+/** The canvas never gets narrower than this when a side pane is widened. */
+const minCanvasWidth = 240
+/** Both resize handles together, as set in .pipeline's grid columns. */
+const handlesWidth = 24
+
+function loadLayout(): { palette: number; viewer: number } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(layoutKey) ?? 'null')
+    if (typeof saved?.palette === 'number' && typeof saved?.viewer === 'number') return saved
+  } catch {
+    // Unreadable or unavailable storage: use the default widths.
+  }
+  return { palette: defaultPaletteWidth, viewer: defaultViewerWidth }
+}
+
+/** The palette and viewer widths, saved between visits and kept small enough to leave room for the canvas. */
+function usePaneWidths() {
+  const container = useRef<HTMLDivElement>(null)
+  const [layout, setLayout] = useState(loadLayout)
+  const [containerWidth, setContainerWidth] = useState(Infinity)
+
+  useEffect(() => {
+    const element = container.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => setContainerWidth(entry.contentRect.width))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(layoutKey, JSON.stringify(layout))
+    } catch {
+      // Storage unavailable: the widths just are not remembered.
+    }
+  }, [layout])
+
+  const room = containerWidth - minCanvasWidth - handlesWidth
+  const palette = Math.max(minPaletteWidth, Math.min(layout.palette, room - minViewerWidth))
+  const viewer = Math.max(minViewerWidth, Math.min(layout.viewer, room - palette))
+  return {
+    container,
+    palette: { value: palette, min: minPaletteWidth, max: Math.max(minPaletteWidth, room - viewer) },
+    viewer: { value: viewer, min: minViewerWidth, max: Math.max(minViewerWidth, room - palette) },
+    setPalette: (width: number) => setLayout((current) => ({ ...current, palette: width })),
+    setViewer: (width: number) => setLayout((current) => ({ ...current, viewer: width })),
+  }
+}
 
 function makeNode(id: string, type: string, position: XYPosition, params = {}): PipelineFlowNode {
   return { id, type: 'pipeline', position, data: { type, params: { ...defaultParams(nodeTypeMap.get(type)!), ...params } } }
@@ -121,6 +175,7 @@ function Editor() {
   const [search, setSearch] = useState('')
   const [viewedOutputPort, setViewedOutputPort] = useState(0)
   const canvas = useRef<HTMLDivElement>(null)
+  const { container: pipelineRef, ...widths } = usePaneWidths()
   const { screenToFlowPosition, setViewport } = useReactFlow()
   const nodesInitialized = useNodesInitialized()
   const needsFraming = useRef(true)
@@ -287,7 +342,11 @@ function Editor() {
 
   return (
     <PipelineContext.Provider value={actions}>
-      <div className="pipeline">
+      <div
+        className="pipeline"
+        ref={pipelineRef}
+        style={{ '--palette-width': `${widths.palette.value}px`, '--viewer-width': `${widths.viewer.value}px` } as CSSProperties}
+      >
         <aside className="palette" aria-label="Nodes">
           <p className="muted small">Click to add. With a node selected, the new node is chained after it.</p>
           <input
@@ -354,6 +413,8 @@ function Editor() {
           </div>
         </aside>
 
+        <ResizeHandle label="Resize node list" side="left" {...widths.palette} defaultValue={defaultPaletteWidth} onChange={widths.setPalette} />
+
         <div className="canvas" ref={canvas}>
           <ReactFlow
             nodes={nodes}
@@ -373,6 +434,8 @@ function Editor() {
             <Controls showInteractive={false} fitViewOptions={{ padding: 0.1 }} />
           </ReactFlow>
         </div>
+
+        <ResizeHandle label="Resize viewer" side="right" {...widths.viewer} defaultValue={defaultViewerWidth} onChange={widths.setViewer} />
 
         <section className="viewer">
           <div className="pane-header">
