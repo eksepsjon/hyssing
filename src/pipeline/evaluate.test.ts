@@ -164,6 +164,11 @@ describe('evaluateGraph', () => {
   it('every node type has unique type and valid defaults', () => {
     expect(new Set(nodeTypes.map((d) => d.type)).size).toBe(nodeTypes.length)
   })
+
+  it('names in the node list are unique within their category', () => {
+    const names = nodeTypes.map((d) => `${d.category}: ${d.shortLabel ?? d.label}`)
+    expect(new Set(names).size).toBe(names.length)
+  })
 })
 
 describe('wouldCreateCycle', () => {
@@ -181,6 +186,7 @@ describe('searchNodeTypes', () => {
     expect(searchNodeTypes('JOIN').map((def) => def.type)).toEqual(['join'])
     expect(searchNodeTypes('json sort').map((def) => def.type)).toEqual(['jsonSort'])
     expect(searchNodeTypes('base64').map((def) => def.type)).toEqual(['base64Encode', 'base64Decode'])
+    expect(searchNodeTypes('minify xml').map((def) => def.type)).toEqual(['xmlMinify'])
     expect(searchNodeTypes('nothing like this')).toEqual([])
   })
 })

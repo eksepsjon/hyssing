@@ -374,8 +374,8 @@ function Editor() {
               {found
                 .filter((def) => def.category === category)
                 .map((def) => (
-                  <button key={def.type} onClick={() => addNode(def.type)}>
-                    {def.label}
+                  <button key={def.type} onClick={() => addNode(def.type)} title={def.shortLabel && def.label}>
+                    {def.shortLabel ?? def.label}
                   </button>
                 ))}
             </div>

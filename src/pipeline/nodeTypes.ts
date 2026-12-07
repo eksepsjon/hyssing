@@ -60,6 +60,8 @@ export type Params = Record<string, ParamValue>
 export interface NodeTypeDef {
   type: string
   label: string
+  /** Name in the node list, where the category heading already says what the node works on. */
+  shortLabel?: string
   category: string
   /** Names of the input ports, in order. Source nodes have none. */
   inputs: string[]
@@ -246,12 +248,13 @@ export const nodeTypes: NodeTypeDef[] = [
     params: [{ key: 'separator', label: 'Separator (\\n for newline)', kind: 'text', default: '\\n' }],
     run: ([a, b], params) => a + (params.separator as string).replace(/\\n/g, '\n').replace(/\\t/g, '\t') + b,
   },
-  { type: 'base64Encode', label: 'Base64 encode', category: 'Encode', inputs: ['in'], params: [{ key: 'urlSafe', label: 'URL-safe', kind: 'checkbox', default: false }], run: ([input], p) => encodeBase64(input, p.urlSafe as boolean) },
-  { type: 'base64Decode', label: 'Base64 decode', category: 'Encode', inputs: ['in'], params: [], run: ([input]) => decodeBase64(input) },
+  { type: 'base64Encode', label: 'Base64 encode', shortLabel: 'Base64', category: 'Encode', inputs: ['in'], params: [{ key: 'urlSafe', label: 'URL-safe', kind: 'checkbox', default: false }], run: ([input], p) => encodeBase64(input, p.urlSafe as boolean) },
+  { type: 'base64Decode', label: 'Base64 decode', shortLabel: 'Base64', category: 'Decode', inputs: ['in'], params: [], run: ([input]) => decodeBase64(input) },
   {
     type: 'jwtDecode',
     label: 'JWT decode',
-    category: 'Encode',
+    shortLabel: 'JWT',
+    category: 'Decode',
     inputs: ['in'],
     // Payload first: pipelines made when this node had a Part select connected its only output.
     outputs: ['payload', 'header'],
@@ -261,12 +264,12 @@ export const nodeTypes: NodeTypeDef[] = [
       return [JSON.stringify(payload, null, 2), JSON.stringify(header, null, 2)]
     },
   },
-  { type: 'jsonFormat', label: 'JSON format', category: 'Format', inputs: ['in'], params: [indent], run: ([input], p) => formatJson(input, p.indent as string) },
-  { type: 'jsonMinify', label: 'JSON minify', category: 'Format', inputs: ['in'], params: [], run: ([input]) => minifyJson(input) },
-  { type: 'xmlFormat', label: 'XML format', category: 'Format', inputs: ['in'], params: [indent], run: ([input], p) => formatXml(input, p.indent as string) },
-  { type: 'xmlMinify', label: 'XML minify', category: 'Format', inputs: ['in'], params: [], run: ([input]) => minifyXml(input) },
-  { type: 'markdownFormat', label: 'Markdown format', category: 'Format', inputs: ['in'], params: [], run: ([input]) => formatMarkdown(input) },
-  { type: 'sort', label: 'Sort lines', category: 'Lines', inputs: ['in'], params: sortParams, run: perLine((lines, p) => sortLines(lines, { descending: p.order === 'desc', locale: p.locale as string, natural: p.natural as boolean, ignoreCase: p.ignoreCase as boolean })) },
+  { type: 'jsonFormat', label: 'JSON format', shortLabel: 'JSON', category: 'Format', inputs: ['in'], params: [indent], run: ([input], p) => formatJson(input, p.indent as string) },
+  { type: 'jsonMinify', label: 'JSON minify', shortLabel: 'JSON', category: 'Minify', inputs: ['in'], params: [], run: ([input]) => minifyJson(input) },
+  { type: 'xmlFormat', label: 'XML format', shortLabel: 'XML', category: 'Format', inputs: ['in'], params: [indent], run: ([input], p) => formatXml(input, p.indent as string) },
+  { type: 'xmlMinify', label: 'XML minify', shortLabel: 'XML', category: 'Minify', inputs: ['in'], params: [], run: ([input]) => minifyXml(input) },
+  { type: 'markdownFormat', label: 'Markdown format', shortLabel: 'Markdown', category: 'Format', inputs: ['in'], params: [], run: ([input]) => formatMarkdown(input) },
+  { type: 'sort', label: 'Sort lines', shortLabel: 'Sort', category: 'Lines', inputs: ['in'], params: sortParams, run: perLine((lines, p) => sortLines(lines, { descending: p.order === 'desc', locale: p.locale as string, natural: p.natural as boolean, ignoreCase: p.ignoreCase as boolean })) },
   { type: 'unique', label: 'Remove duplicates', category: 'Lines', inputs: ['in'], params: [ignoreCase], run: perLine((lines, p) => uniqueLines(lines, { ignoreCase: p.ignoreCase as boolean })) },
   {
     type: 'duplicates',
@@ -282,17 +285,19 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'shuffle',
     label: 'Shuffle lines',
+    shortLabel: 'Shuffle',
     category: 'Lines',
     inputs: ['in'],
     // Seeded so the result stays put while other nodes are edited; change the seed to reshuffle.
     params: [{ key: 'seed', label: 'Seed', kind: 'text', default: '1' }],
     run: perLine((lines, p) => shuffleLines(lines, seededRandom(p.seed as string))),
   },
-  { type: 'reverse', label: 'Reverse lines', category: 'Lines', inputs: ['in'], params: [], run: perLine(reverseLines) },
-  { type: 'removeEmpty', label: 'Remove empty lines', category: 'Lines', inputs: ['in'], params: [], run: perLine(removeEmptyLines) },
+  { type: 'reverse', label: 'Reverse lines', shortLabel: 'Reverse', category: 'Lines', inputs: ['in'], params: [], run: perLine(reverseLines) },
+  { type: 'removeEmpty', label: 'Remove empty lines', shortLabel: 'Remove empty', category: 'Lines', inputs: ['in'], params: [], run: perLine(removeEmptyLines) },
   {
     type: 'filter',
     label: 'Filter lines',
+    shortLabel: 'Filter',
     category: 'Lines',
     inputs: ['in'],
     params: [
@@ -357,6 +362,7 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'join',
     label: 'Join lines',
+    shortLabel: 'Join',
     category: 'Lines',
     inputs: ['in'],
     params: [
@@ -380,6 +386,7 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'trim',
     label: 'Trim lines',
+    shortLabel: 'Trim',
     category: 'Lines',
     inputs: ['in'],
     params: [],
@@ -388,6 +395,7 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'jsonGet',
     label: 'JSON get',
+    shortLabel: 'Get',
     category: 'JSON',
     inputs: ['in'],
     params: [jsonPath('path', 'Path', 'data.items[0]')],
@@ -396,6 +404,7 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'jsonMap',
     label: 'JSON map',
+    shortLabel: 'Map',
     category: 'JSON',
     // "template" is optional: connected, it replaces the Template field.
     inputs: ['in', 'template'],
@@ -420,6 +429,7 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'jsonPick',
     label: 'JSON pick fields',
+    shortLabel: 'Pick fields',
     category: 'JSON',
     inputs: ['in'],
     params: [{ key: 'fields', label: 'Fields', kind: 'text', default: '', placeholder: 'id, name, address.city' }, arrayPath],
@@ -428,6 +438,7 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'jsonFilter',
     label: 'JSON filter',
+    shortLabel: 'Filter',
     category: 'JSON',
     inputs: ['in'],
     params: [
@@ -456,6 +467,7 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'jsonSort',
     label: 'JSON sort',
+    shortLabel: 'Sort',
     category: 'JSON',
     inputs: ['in'],
     params: [
@@ -465,11 +477,12 @@ export const nodeTypes: NodeTypeDef[] = [
     ],
     run: ([input], p) => jsonSort(input, p.path as string, p.order === 'desc', p.arrayPath as string),
   },
-  { type: 'jsonKeys', label: 'JSON keys', category: 'JSON', inputs: ['in'], params: [jsonPath('path', 'Of', '(whole input)')], run: ([input], p) => jsonKeys(input, p.path as string) },
-  { type: 'jsonLength', label: 'JSON length', category: 'JSON', inputs: ['in'], params: [jsonPath('path', 'Of', '(whole input)')], run: ([input], p) => jsonLength(input, p.path as string) },
+  { type: 'jsonKeys', label: 'JSON keys', shortLabel: 'Keys', category: 'JSON', inputs: ['in'], params: [jsonPath('path', 'Of', '(whole input)')], run: ([input], p) => jsonKeys(input, p.path as string) },
+  { type: 'jsonLength', label: 'JSON length', shortLabel: 'Length', category: 'JSON', inputs: ['in'], params: [jsonPath('path', 'Of', '(whole input)')], run: ([input], p) => jsonLength(input, p.path as string) },
   {
     type: 'jsonToCsv',
     label: 'JSON → CSV',
+    shortLabel: 'To CSV',
     category: 'JSON',
     inputs: ['in'],
     params: [
@@ -481,16 +494,18 @@ export const nodeTypes: NodeTypeDef[] = [
   {
     type: 'linesToJson',
     label: 'Lines → JSON array',
+    shortLabel: 'From lines',
     category: 'JSON',
     inputs: ['in'],
     params: [{ key: 'parse', label: 'Parse each line as JSON', kind: 'checkbox', default: false }],
     run: ([input], p) => linesToJson(input, p.parse as boolean),
   },
-  { type: 'jsonEscape', label: 'JSON escape string', category: 'JSON', inputs: ['in'], params: [], run: ([input]) => jsonEscape(input) },
-  { type: 'jsonUnescape', label: 'JSON unescape string', category: 'JSON', inputs: ['in'], params: [], run: ([input]) => jsonUnescape(input) },
+  { type: 'jsonEscape', label: 'JSON escape string', shortLabel: 'Escape string', category: 'JSON', inputs: ['in'], params: [], run: ([input]) => jsonEscape(input) },
+  { type: 'jsonUnescape', label: 'JSON unescape string', shortLabel: 'Unescape string', category: 'JSON', inputs: ['in'], params: [], run: ([input]) => jsonUnescape(input) },
   {
     type: 'dateFormat',
     label: 'Date format',
+    shortLabel: 'Format',
     category: 'Time',
     inputs: ['in'],
     params: [datePattern, timeZone, dateLocale],
@@ -538,7 +553,7 @@ export function defaultParams(def: NodeTypeDef): Params {
 export function searchNodeTypes(query: string, types: NodeTypeDef[] = nodeTypes): NodeTypeDef[] {
   const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean)
   return types.filter((def) => {
-    const text = `${def.label} ${def.category}`.toLocaleLowerCase()
+    const text = `${def.label} ${def.shortLabel ?? ''} ${def.category}`.toLocaleLowerCase()
     return words.every((word) => text.includes(word))
   })
 }
