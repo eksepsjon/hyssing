@@ -12,6 +12,7 @@ Small developer utilities that run entirely in the browser — no server, and yo
 - **Diff** – compare two texts line by line with changed words highlighted (ignore case or whitespace, copy as a unified patch), or two JSON documents structurally: a list of added, removed and changed values by path, ignoring key order and optionally array order
 - **JWT** – decode, check expiry, verify signatures (HS/RS/PS/ES with a secret, PEM or JWK) and sign HS256/384/512 tokens
 - **GeoJSON** – render on a map with a bundled offline world outline; OpenStreetMap tiles are opt-in
+- **Elo** – rank a list (one item per line) by answering “A or B?”; a live table shows each item’s rating, a 95% confidence margin and wins–losses–ties. Uses Glicko (Elo with uncertainty), picks the most informative pairs, supports ties, skip, undo and keyboard shortcuts, and is saved in the browser
 - **Time** – live clock in Unix seconds/ms, ISO 8601, RFC 2822, ISO week and any time zone, plus a timestamp/date converter
 
 Built with React + Vite.

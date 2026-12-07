@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import DiffTool from './components/DiffTool'
+import EloTool from './components/EloTool'
 import JwtTool from './components/JwtTool'
 import MapTool from './components/LazyMapTool'
 import PipelineTool from './components/LazyPipelineTool'
@@ -39,6 +40,12 @@ export const tools: Tool[] = [
     name: 'GeoJSON',
     description: 'Render GeoJSON on a map. Click a feature to see its properties.',
     render: () => <MapTool />,
+  },
+  {
+    id: 'elo',
+    name: 'Elo',
+    description: 'Rank a list by answering “A or B?” as long as you like. Ratings use Glicko, a form of Elo that also tracks how certain each rating is. Saved in this browser.',
+    render: () => <EloTool />,
   },
   {
     id: 'time',
