@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   countLines,
+  duplicateLines,
   filterLines,
   joinLines,
   removeEmptyLines,
@@ -40,6 +41,15 @@ describe('lines', () => {
   it('removes duplicates keeping the first occurrence', () => {
     expect(uniqueLines(['a', 'b', 'a', 'A'])).toEqual(['a', 'b', 'A'])
     expect(uniqueLines(['a', 'b', 'a', 'A'], { ignoreCase: true })).toEqual(['a', 'b'])
+  })
+
+  it('keeps only duplicated lines', () => {
+    const lines = ['a', 'b', 'A', 'c', 'a', 'b', 'a']
+    expect(duplicateLines(lines)).toEqual(['a', 'b'])
+    expect(duplicateLines(lines, { all: true })).toEqual(['a', 'b', 'a', 'b', 'a'])
+    expect(duplicateLines(lines, { ignoreCase: true })).toEqual(['a', 'b'])
+    expect(duplicateLines(lines, { ignoreCase: true, all: true })).toEqual(['a', 'b', 'A', 'a', 'b', 'a'])
+    expect(duplicateLines(['x', 'y'])).toEqual([])
   })
 
   it('shuffles without losing lines', () => {

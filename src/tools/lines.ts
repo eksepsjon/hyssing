@@ -56,6 +56,18 @@ export function uniqueLines(lines: string[], options: CompareOptions = {}): stri
   })
 }
 
+/**
+ * Keeps only lines that occur more than once. By default each such line is kept once, where it
+ * first appears; with `all`, every occurrence is kept.
+ */
+export function duplicateLines(lines: string[], options: CompareOptions & { all?: boolean } = {}): string[] {
+  const key = (line: string) => (options.ignoreCase ? line.toLocaleLowerCase() : line)
+  const counts = new Map<string, number>()
+  for (const line of lines) counts.set(key(line), (counts.get(key(line)) ?? 0) + 1)
+  const repeated = lines.filter((line) => counts.get(key(line))! > 1)
+  return options.all ? repeated : uniqueLines(repeated, options)
+}
+
 /** Fisher–Yates shuffle. `random` returns a number in [0, 1), like Math.random. */
 export function shuffleLines(lines: string[], random: () => number = Math.random): string[] {
   const shuffled = [...lines]

@@ -19,6 +19,7 @@ import {
 } from '../tools/jsonOps'
 import { decodeJwt } from '../tools/jwt'
 import {
+  duplicateLines,
   filterLines,
   joinLines,
   joinWithSeparator,
@@ -267,6 +268,17 @@ export const nodeTypes: NodeTypeDef[] = [
   { type: 'markdownFormat', label: 'Markdown format', category: 'Format', inputs: ['in'], params: [], run: ([input]) => formatMarkdown(input) },
   { type: 'sort', label: 'Sort lines', category: 'Lines', inputs: ['in'], params: sortParams, run: perLine((lines, p) => sortLines(lines, { descending: p.order === 'desc', locale: p.locale as string, natural: p.natural as boolean, ignoreCase: p.ignoreCase as boolean })) },
   { type: 'unique', label: 'Remove duplicates', category: 'Lines', inputs: ['in'], params: [ignoreCase], run: perLine((lines, p) => uniqueLines(lines, { ignoreCase: p.ignoreCase as boolean })) },
+  {
+    type: 'duplicates',
+    label: 'Keep only duplicates',
+    category: 'Lines',
+    inputs: ['in'],
+    params: [
+      { key: 'mode', label: 'Keep', kind: 'select', default: 'once', options: [{ value: 'once', label: 'Each once' }, { value: 'all', label: 'Every occurrence' }] },
+      ignoreCase,
+    ],
+    run: perLine((lines, p) => duplicateLines(lines, { all: p.mode === 'all', ignoreCase: p.ignoreCase as boolean })),
+  },
   {
     type: 'shuffle',
     label: 'Shuffle lines',
