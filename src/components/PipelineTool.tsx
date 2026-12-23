@@ -425,13 +425,12 @@ function Editor() {
             onConnect={onConnect}
             isValidConnection={isValidConnection}
             onNodeClick={(_, node) => setViewedId(node.id)}
-            colorMode="system"
             minZoom={0.2}
             proOptions={{ hideAttribution: true }}
             defaultEdgeOptions={{ animated: false }}
           >
             <Background gap={24} />
-            <Controls showInteractive={false} fitViewOptions={{ padding: 0.1 }} />
+            <Controls showInteractive={false} fitViewOptions={{ padding: '4.5%' }} />
           </ReactFlow>
         </div>
 
