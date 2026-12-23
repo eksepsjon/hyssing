@@ -635,6 +635,21 @@ label.file:focus-within .button {
   --xy-controls-button-border-color: var(--border);
 }
 
+/* React Flow's styles are in a cascade layer, so the general button style above beats them. */
+.canvas .react-flow__controls-button {
+  padding: 4px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.canvas .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.canvas .react-flow__controls-button:hover {
+  background: var(--bg);
+}
+
 .viewer {
   min-height: 0;
 }
